@@ -1,0 +1,2 @@
+- name: tool_agent
+  _target_: agentic_rl.shopping_tool_loop.ShoppingToolAgentLoop

@@ -1,0 +1,178 @@
+tools:
+  - class_name: "agentic_tools.ProductSearch"
+    config:
+      type: native
+      timeout: 60
+    tool_schema:
+      type: "function"
+      function:
+        name: "product_search"
+        description: "Search the product catalog for candidate products matching the given query and filters."
+        parameters:
+          type: "object"
+          additionalProperties: false
+          properties:
+            query:
+              type: "string"
+              pattern: '\S'
+              description: "Keywords or phrase describing the desired product."
+            shop_id:
+              type: "string"
+              description: "Restrict search to a specific shop using its unique Shop ID."
+            price:
+              type: "string"
+              description: "Filter products by price range in the format 'min-max' (e.g., '0-100') or 'min-' for no upper bound (e.g., '1000-')."
+          required: ["query"]
+
+  - class_name: "agentic_tools.ProductView"
+    config:
+      type: native
+      timeout: 60
+    tool_schema:
+      type: "function"
+      function:
+        name: "product_view"
+        description: "Retrieve the attributes, specifications, and available options of one product."
+        parameters:
+          type: "object"
+          additionalProperties: false
+          properties:
+            product_id:
+              type: "string"
+              pattern: '^[0-9]+$'
+              description: "The ID of one product."
+          required: ["product_id"]
+                  
+  - class_name: "agentic_tools.MemSemanticSearch"
+    config:
+      type: native
+      timeout: 60
+    tool_schema:
+      type: "function"
+      function:
+        name: "mem_semantic_search"
+        description: "Retrieve relevant dialogue history using semantic search."
+        parameters:
+          type: "object"
+          additionalProperties: false
+          properties:
+            query:
+              type: "string"
+              pattern: '\S'
+              description: "One search query."
+          required: ["query"]
+
+  - class_name: "agentic_tools.MemKeywordSearch"
+    config:
+      type: native
+      timeout: 60
+    tool_schema:
+      type: "function"
+      function:
+        name: "mem_keyword_search"
+        description: "Retrieve relevant dialogue history using keyword search."
+        parameters:
+          type: "object"
+          additionalProperties: false
+          properties:
+            query:
+              type: "string"
+              pattern: '\S'
+              description: "One search query."
+          required: ["query"]
+
+  - class_name: "agentic_tools.MemView"
+    config:
+      type: native
+      timeout: 60
+    tool_schema:
+      type: "function"
+      function:
+        name: "mem_view"
+        description: "Retrieve a complete dialogue session to inspect conversational context and verify user preferences."
+        parameters:
+          type: "object"
+          additionalProperties: false
+          properties:
+            index:
+              type: "integer"
+              minimum: 0
+              description: "The index of one memory."
+          required: ["index"]
+
+  - class_name: "agentic_tools.MemSummarizeByDate"
+    config:
+      type: native
+      timeout: 60
+    tool_schema:
+      type: "function"
+      function:
+        name: "mem_summarize_by_date"
+        description: "Summarize dialogue sessions within a specified date range."
+        parameters:
+          type: "object"
+          additionalProperties: false
+          properties:
+            start_date:
+              type: "string"
+              format: "date"
+              description: "The beginning date of the range in YYYY-MM-DD format."
+            offset:
+              type: "integer"
+              description: "The number of days to include after the start date."
+              minimum: 1
+              maximum: 7
+            goal:
+              type: "string"
+              description: "The goal of the summary."
+          required: ["start_date", "offset", "goal"]
+
+  - class_name: agentic_tools.FinishWithoutPurchase
+    config:
+      type: native
+    tool_schema:
+      type: function
+      function:
+        name: finish_without_purchase
+        description: Request termination without a purchase after materially different
+          catalog searches and verification of multiple candidates. Explain why the
+          explored products do not meet the user's requirements.
+        parameters:
+          type: object
+          additionalProperties: false
+          properties:
+            reason:
+              type: string
+              minLength: 1
+              maxLength: 1000
+              description: Plain-text explanation of why the search did not yield an
+                acceptable product.
+          required: ["reason"]
+
+  - class_name: agentic_tools.RecommendProduct
+    config:
+      type: native
+    tool_schema:
+      type: function
+      function:
+        name: recommend_product
+        description: End the shopping task by recommending one verified catalog product.
+          Supply the product ID and explain how it fits the user's requirements. The
+          environment renders the final answer.
+        parameters:
+          type: object
+          additionalProperties: false
+          properties:
+            product_id:
+              type: string
+              pattern: ^[0-9]+$
+              description: The ID of one product returned by product_search and inspected
+                with product_view.
+            reason:
+              type: string
+              minLength: 1
+              description: Plain-text explanation of how the selected product meets
+                the user's requirements and preferences.
+          required:
+          - product_id
+          - reason
